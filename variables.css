@@ -1,0 +1,15 @@
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #d1d5db;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --secondary: #e5e7eb;
+  --soft: #eff6ff;
+  --success-soft: #ecfdf5;
+  --danger: #fee2e2;
+  --danger-text: #991b1b;
+  --warning-soft: #fffbeb;
+}
