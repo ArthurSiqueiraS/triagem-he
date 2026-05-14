@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TRIAGEM NUTRIÇÃO HE</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="index.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="header">
+        <h1>TRIAGEM NUTRIÇÃO HE</h1>
+        <p>
+          Escolha abaixo qual ficha deseja preencher. Cada ficha mantém seus
+          próprios campos, cálculos e botão de copiar.
+        </p>
+
+        <div class="selector">
+          <button
+            id="btnAnamnese"
+            class="tab-button active"
+            type="button"
+            onclick="selecionarFicha('anamnese')"
+          >
+            Anamnese
+          </button>
+          <button
+            id="btnEvolucao"
+            class="tab-button"
+            type="button"
+            onclick="selecionarFicha('evolucao')"
+          >
+            Evolução
+          </button>
+        </div>
+
+        <div class="notice">
+          Dica: após preencher uma ficha, use o botão de copiar dentro dela.
+          Para trocar de ficha, clique em Anamnese ou Evolução.
+        </div>
+      </section>
+      <section class="frame-card">
+        <iframe
+          id="frameAnamnese"
+          class="active"
+          title="Anamnese Nutricional"
+          allow="clipboard-write"
+          src="anamnese.html"
+        ></iframe>
+        <iframe
+          id="frameEvolucao"
+          title="Evolução Nutricional"
+          allow="clipboard-write"
+          src="evolucao.html"
+        ></iframe>
+      </section>
+    </main>
+  </body>
+</html>

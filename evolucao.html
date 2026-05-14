@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Evolução Nutricional</title>
+    <link rel="stylesheet" href="evolucao.css" />
+    <script src="evolucao.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <section class="header">
+        <h1>Ficha de Evolução Nutricional</h1>
+        <p>
+          Preencha os dados e clique em <strong>Gerar evolução</strong>. O
+          resultado será montado no formato
+          <strong>informação: resposta</strong>, uma informação por linha.
+        </p>
+      </section>
+
+      <section class="layout">
+        <form id="formulario" class="card">
+          <div class="section global-options">
+            <div class="section-header">
+              <h2 class="section-title">Opções do resultado final</h2>
+            </div>
+
+            <label class="checkbox-item">
+              <input id="ocultarVazios" type="checkbox" checked />
+              Não mostrar campos vazios no resultado final
+            </label>
+
+            <p class="hint">
+              Cada bloco abaixo também tem a opção “Incluir no resultado”. Se
+              desmarcar, aquela parte não aparecerá na evolução final.
+            </p>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">1. Identificação</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="identificacao"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="nome">Nome</label>
+                <input id="nome" type="text" placeholder="Nome do paciente" />
+              </div>
+
+              <div class="field">
+                <label for="idade">Idade</label>
+                <input
+                  id="idade"
+                  type="number"
+                  min="0"
+                  placeholder="Ex: 65"
+                  oninput="atualizarCalculos()"
+                />
+              </div>
+
+              <div class="field">
+                <label for="sexo">Sexo</label>
+                <select id="sexo" onchange="atualizarCalculos()">
+                  <option value="">Selecione</option>
+                  <option>Masculino</option>
+                  <option>Feminino</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="leito">Leito</label>
+                <input id="leito" type="text" placeholder="Ex: 204A" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="dataInternacao">Data da internação</label>
+                <input id="dataInternacao" type="date" />
+              </div>
+
+              <div class="field">
+                <label for="motivoInternacao">Motivo da internação</label>
+                <input
+                  id="motivoInternacao"
+                  type="text"
+                  placeholder="Ex: pneumonia, pós-operatório, tratamento oncológico..."
+                />
+              </div>
+
+              <div class="field">
+                <label for="acompanhamento"
+                  >Paciente em acompanhamento nutricional?</label
+                >
+                <select id="acompanhamento">
+                  <option value="">Selecione</option>
+                  <option>Sim</option>
+                  <option>Não</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="isolamento">Isolamento?</label>
+                <select
+                  id="isolamento"
+                  onchange="atualizarCamposCondicionais()"
+                >
+                  <option value="">Selecione</option>
+                  <option>Não</option>
+                  <option>Sim</option>
+                </select>
+              </div>
+
+              <div
+                class="field"
+                id="campoMotivoIsolamento"
+                style="display: none"
+              >
+                <label for="motivoIsolamento">Por quê?</label>
+                <input
+                  id="motivoIsolamento"
+                  type="text"
+                  placeholder="Ex: Precaução de contato"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">2. Dieta e via de administração</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="dieta"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="consistenciaDieta">Consistência da dieta</label>
+                <select id="consistenciaDieta">
+                  <option value="">Selecione</option>
+                  <option>Normal</option>
+                  <option>Normal picada</option>
+                  <option>Moída úmida</option>
+                  <option>Pastosa</option>
+                  <option>Liquidificada</option>
+                  <option>Espessada</option>
+                  <option>Líquida rala</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="viaAdministracao">Via de administração</label>
+                <select id="viaAdministracao">
+                  <option value="">Selecione</option>
+                  <option>VO plena</option>
+                  <option>VO parcial</option>
+                  <option>SNE</option>
+                  <option>GTT</option>
+                  <option>NP</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">3. Aceitação por refeição</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="aceitacao"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="cafeManha">Café da manhã (%)</label>
+                <input
+                  id="cafeManha"
+                  type="number"
+                  min="0"
+                  max="100"
+                  oninput="atualizarCalculos()"
+                  placeholder="0 a 100"
+                />
+              </div>
+
+              <div class="field">
+                <label for="lancheManha">Lanche da manhã (%)</label>
+                <input
+                  id="lancheManha"
+                  type="number"
+                  min="0"
+                  max="100"
+                  oninput="atualizarCalculos()"
+                  placeholder="0 a 100"
+                />
+              </div>
+
+              <div class="field">
+                <label for="almoco">Almoço (%)</label>
+                <input
+                  id="almoco"
+                  type="number"
+                  min="0"
+                  max="100"
+                  oninput="atualizarCalculos()"
+                  placeholder="0 a 100"
+                />
+              </div>
+
+              <div class="field">
+                <label for="lancheTarde">Lanche da tarde (%)</label>
+                <input
+                  id="lancheTarde"
+                  type="number"
+                  min="0"
+                  max="100"
+                  oninput="atualizarCalculos()"
+                  placeholder="0 a 100"
+                />
+              </div>
+
+              <div class="field">
+                <label for="jantar">Jantar (%)</label>
+                <input
+                  id="jantar"
+                  type="number"
+                  min="0"
+                  max="100"
+                  oninput="atualizarCalculos()"
+                  placeholder="0 a 100"
+                />
+              </div>
+
+              <div class="field">
+                <label for="ceia">Ceia (%)</label>
+                <input
+                  id="ceia"
+                  type="number"
+                  min="0"
+                  max="100"
+                  oninput="atualizarCalculos()"
+                  placeholder="0 a 100"
+                />
+              </div>
+            </div>
+
+            <div class="calculated" id="resumoAceitacao">
+              Ingestão alimentar média: -
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">4. Suplementação</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="suplementacao"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="suplementacaoStatus">Suplementação?</label>
+                <select
+                  id="suplementacaoStatus"
+                  onchange="atualizarCamposCondicionais()"
+                >
+                  <option value="">Selecione</option>
+                  <option>Não</option>
+                  <option>Sim</option>
+                </select>
+              </div>
+
+              <div
+                class="field"
+                id="campoTipoSuplementacao"
+                style="display: none"
+              >
+                <label for="tipoSuplementacao">Qual suplementação?</label>
+                <select
+                  id="tipoSuplementacao"
+                  onchange="atualizarCamposCondicionais()"
+                >
+                  <option value="">Selecione</option>
+                  <option>Calórica</option>
+                  <option>Calórica e proteica</option>
+                  <option>Proteica</option>
+                  <option>Outra</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              class="field"
+              id="campoOutraSuplementacao"
+              style="display: none"
+            >
+              <label for="outraSuplementacao"
+                >Outra suplementação - qual?</label
+              >
+              <input
+                id="outraSuplementacao"
+                type="text"
+                placeholder="Descreva a suplementação"
+              />
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">5. Tolerância, sinais e sintomas</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="tolerancia"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <label>Tolerância / sinais e sintomas</label>
+            <div class="checkbox-grid">
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Náuseas"
+                  onchange="atualizarCalculos()"
+                />
+                Náuseas</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Vômitos"
+                  onchange="atualizarCalculos()"
+                />
+                Vômitos</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Diarreia"
+                  onchange="atualizarCalculos()"
+                />
+                Diarreia</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Constipação"
+                  onchange="atualizarCalculos()"
+                />
+                Constipação</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Disfagia"
+                  onchange="atualizarCalculos()"
+                />
+                Disfagia</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Dor abdominal"
+                  onchange="atualizarCalculos()"
+                />
+                Dor abdominal</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="sintomas"
+                  value="Inapetência"
+                  onchange="atualizarCalculos()"
+                />
+                Inapetência</label
+              >
+            </div>
+
+            <div class="grid-2" style="margin-top: 12px">
+              <div class="field">
+                <label for="evacuando">Está evacuando?</label>
+                <select id="evacuando">
+                  <option value="">Selecione</option>
+                  <option>Presente</option>
+                  <option>Ausente</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bristol">Bristol</label>
+                <select id="bristol">
+                  <option value="">Selecione</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                  <option>6</option>
+                  <option>7</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">6. Antropometria</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="antropometria"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="peso">Peso atual</label>
+                <input
+                  id="peso"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 70.5"
+                />
+                <div class="hint">Use kg.</div>
+              </div>
+
+              <div class="field">
+                <label for="tipoPeso">Tipo do peso atual</label>
+                <select
+                  id="tipoPeso"
+                  onchange="
+                    atualizarCamposCondicionais();
+                    atualizarCalculos();
+                  "
+                >
+                  <option value="">Selecione</option>
+                  <option>Aferido</option>
+                  <option>Estimado</option>
+                  <option>Referido</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="altura">Altura</label>
+                <input
+                  id="altura"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 1.70 ou 170"
+                />
+                <div class="hint">
+                  Pode digitar 1.70 ou 170. O sistema ajusta automaticamente.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="tipoAltura">Tipo da altura</label>
+                <select
+                  id="tipoAltura"
+                  onchange="
+                    atualizarCamposCondicionais();
+                    atualizarCalculos();
+                  "
+                >
+                  <option value="">Selecione</option>
+                  <option>Aferida</option>
+                  <option>Estimada</option>
+                  <option>Referida</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="pesoInternacao">Peso na internação</label>
+                <input
+                  id="pesoInternacao"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 72"
+                />
+                <div class="hint">Use kg.</div>
+              </div>
+
+              <div class="field">
+                <label for="tipoPesoInternacao"
+                  >Tipo do peso na internação</label
+                >
+                <select
+                  id="tipoPesoInternacao"
+                  onchange="
+                    atualizarCamposCondicionais();
+                    atualizarCalculos();
+                  "
+                >
+                  <option value="">Selecione</option>
+                  <option>Aferido</option>
+                  <option>Estimado</option>
+                  <option>Referido</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="calculated" id="resumoImc">IMC no dia: -</div>
+
+            <div class="calculated" id="resumoIndicePesoAtual">
+              Índice de perda/ganho de peso atual: -
+            </div>
+
+            <div
+              id="camposEstimativaMedidas"
+              class="calculated success-box"
+              style="display: none"
+            >
+              <strong>Dados para medidas estimadas</strong>
+              <p class="hint">
+                Preencha estes campos quando peso e/ou altura forem estimados
+                por fórmula. AJ = altura do joelho em cm. CB = circunferência do
+                braço em cm.
+              </p>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="corFormula">Raça/cor para fórmula</label>
+                  <select id="corFormula" onchange="atualizarCalculos()">
+                    <option value="">Selecione</option>
+                    <option>Branca</option>
+                    <option>Negra</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="alturaJoelho">AJ - altura do joelho</label>
+                  <input
+                    id="alturaJoelho"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    oninput="atualizarCalculos()"
+                    placeholder="Ex: 52"
+                  />
+                  <div class="hint">cm</div>
+                </div>
+
+                <div class="field">
+                  <label for="circunferenciaBraco"
+                    >CB - circunferência do braço</label
+                  >
+                  <input
+                    id="circunferenciaBraco"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    oninput="atualizarCalculos()"
+                    placeholder="Ex: 28"
+                  />
+                  <div class="hint">cm</div>
+                </div>
+              </div>
+
+              <div class="calculated" id="resumoEstimativas">
+                Estimativas: -
+              </div>
+
+              <button
+                class="secondary"
+                type="button"
+                onclick="usarEstimativasNosCampos()"
+              >
+                Usar estimativas nos campos selecionados
+              </button>
+            </div>
+
+            <div class="field">
+              <label for="antropometriaObs">Antropometria - observações</label>
+              <textarea
+                id="antropometriaObs"
+                placeholder="Ex: perda ponderal referida, dificuldade de aferição, amputação, retenção hídrica..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">7. Reavaliações</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="reavaliacoes"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <p class="hint">
+              O índice é calculado automaticamente sempre com base no peso da
+              internação, seja ele aferido, estimado ou referido. Se o peso da
+              internação estiver marcado como estimado e o campo estiver vazio,
+              o programa usa o peso estimado pela fórmula. O IMC também é
+              calculado automaticamente usando a altura informada na
+              Antropometria.
+            </p>
+
+            <div class="calculated" id="resumoPesoReferencia">
+              Peso de referência para cálculo: -
+            </div>
+
+            <div id="listaReavaliacoes">
+              <div class="section" style="background: #fafafa">
+                <div class="section-header">
+                  <h2 class="section-title">Reavaliação 1</h2>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="reavaliacaoData1">Data</label>
+                    <input
+                      id="reavaliacaoData1"
+                      type="date"
+                      oninput="atualizarCalculos()"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="reavaliacaoPeso1">Peso</label>
+                    <input
+                      id="reavaliacaoPeso1"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      oninput="atualizarCalculos()"
+                      placeholder="Ex: 70.5"
+                    />
+                    <div class="hint">kg</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="reavaliacaoImc1"
+                      >IMC calculado automaticamente</label
+                    >
+                    <input
+                      id="reavaliacaoImc1"
+                      type="text"
+                      readonly
+                      placeholder="Calculado pela altura informada acima"
+                    />
+                  </div>
+                </div>
+
+                <div class="calculated" id="resumoReavaliacao1">
+                  Índice de perda/ganho de peso: -
+                </div>
+              </div>
+
+              <div class="section" style="background: #fafafa">
+                <div class="section-header">
+                  <h2 class="section-title">Reavaliação 2</h2>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="reavaliacaoData2">Data</label>
+                    <input
+                      id="reavaliacaoData2"
+                      type="date"
+                      oninput="atualizarCalculos()"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="reavaliacaoPeso2">Peso</label>
+                    <input
+                      id="reavaliacaoPeso2"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      oninput="atualizarCalculos()"
+                      placeholder="Ex: 70.5"
+                    />
+                    <div class="hint">kg</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="reavaliacaoImc2"
+                      >IMC calculado automaticamente</label
+                    >
+                    <input
+                      id="reavaliacaoImc2"
+                      type="text"
+                      readonly
+                      placeholder="Calculado pela altura informada acima"
+                    />
+                  </div>
+                </div>
+
+                <div class="calculated" id="resumoReavaliacao2">
+                  Índice de perda/ganho de peso: -
+                </div>
+              </div>
+
+              <div class="section" style="background: #fafafa">
+                <div class="section-header">
+                  <h2 class="section-title">Reavaliação 3</h2>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="reavaliacaoData3">Data</label>
+                    <input
+                      id="reavaliacaoData3"
+                      type="date"
+                      oninput="atualizarCalculos()"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="reavaliacaoPeso3">Peso</label>
+                    <input
+                      id="reavaliacaoPeso3"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      oninput="atualizarCalculos()"
+                      placeholder="Ex: 70.5"
+                    />
+                    <div class="hint">kg</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="reavaliacaoImc3"
+                      >IMC calculado automaticamente</label
+                    >
+                    <input
+                      id="reavaliacaoImc3"
+                      type="text"
+                      readonly
+                      placeholder="Calculado pela altura informada acima"
+                    />
+                  </div>
+                </div>
+
+                <div class="calculated" id="resumoReavaliacao3">
+                  Índice de perda/ganho de peso: -
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">8. Triagem nutricional NRS</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="nrs"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="pontuacaoNrs">Pontuação NRS</label>
+                <input
+                  id="pontuacaoNrs"
+                  type="number"
+                  min="0"
+                  step="1"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 4"
+                />
+              </div>
+
+              <div class="field">
+                <label>Risco nutricional</label>
+                <input
+                  id="riscoNrs"
+                  type="text"
+                  readonly
+                  placeholder="Calculado automaticamente"
+                />
+                <div class="hint">
+                  Regra configurada: risco se pontuação maior ou igual a 3.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">9. Dados clínicos e exame físico</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="clinico"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="field">
+              <label for="dadosLaboratoriais"
+                >Dados laboratoriais relevantes</label
+              >
+              <textarea
+                id="dadosLaboratoriais"
+                placeholder="Ex: albumina, PCR, hemoglobina, eletrólitos, glicemia..."
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="exameFisico">Exame físico nutricional</label>
+              <textarea
+                id="exameFisico"
+                placeholder="Descreva achados relevantes do exame físico nutricional"
+              ></textarea>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="perdaMassaMuscular">Perda de massa muscular</label>
+                <select id="perdaMassaMuscular">
+                  <option value="">Selecione</option>
+                  <option>Não</option>
+                  <option>Sim</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="perdaGordura">Perda de gordura</label>
+                <select id="perdaGordura">
+                  <option value="">Selecione</option>
+                  <option>Não</option>
+                  <option>Sim</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="edema">Edema</label>
+                <select id="edema" onchange="atualizarCamposCondicionais()">
+                  <option value="">Selecione</option>
+                  <option>Não</option>
+                  <option>Sim</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" id="campoLocalEdema" style="display: none">
+              <label for="localEdema">Onde?</label>
+              <input
+                id="localEdema"
+                type="text"
+                placeholder="Ex: MMII, face, região sacral..."
+              />
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">10. Necessidades estimadas</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="necessidades"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="caloriasKg">Calorias por kg</label>
+                <input
+                  id="caloriasKg"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 25"
+                />
+                <div class="hint">kcal/kg</div>
+              </div>
+
+              <div class="field">
+                <label for="proteinasKg">Proteínas por kg</label>
+                <input
+                  id="proteinasKg"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 1.2"
+                />
+                <div class="hint">g/kg</div>
+              </div>
+
+              <div class="field">
+                <label for="hidratacaoKg">Hidratação por kg</label>
+                <input
+                  id="hidratacaoKg"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  oninput="atualizarCalculos()"
+                  placeholder="Ex: 30"
+                />
+                <div class="hint">ml/kg</div>
+              </div>
+            </div>
+
+            <div class="calculated" id="resumoNecessidades">
+              Necessidades estimadas: -
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">11. Evolução e conduta</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="evolucao"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="evolucaoQuadroClinico">Quadro clínico</label>
+                <select id="evolucaoQuadroClinico">
+                  <option value="">Selecione</option>
+                  <option>Piora</option>
+                  <option>Estabilidade</option>
+                  <option>Melhora</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="intercorrenciasIntestinais"
+                  >Intercorrências intestinais</label
+                >
+                <select id="intercorrenciasIntestinais">
+                  <option value="">Selecione</option>
+                  <option>Sem</option>
+                  <option>Com</option>
+                </select>
+                <div class="hint">
+                  Use este campo para definir manualmente se o paciente está sem
+                  ou com intercorrências intestinais.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="condutaDieta">Conduta nutricional</label>
+                <select
+                  id="condutaDieta"
+                  onchange="atualizarCamposCondicionais()"
+                >
+                  <option value="">Selecione</option>
+                  <option>Manter dieta</option>
+                  <option>Ajustar dieta</option>
+                </select>
+              </div>
+
+              <div class="field" id="campoAjusteDieta" style="display: none">
+                <label for="detalheAjusteDieta">Qual ajuste da dieta?</label>
+                <input
+                  id="detalheAjusteDieta"
+                  type="text"
+                  placeholder="Ex: ajustar consistência, aumentar aporte calórico, modificar via..."
+                />
+              </div>
+
+              <div class="field">
+                <label for="reavaliarDias">Reavaliar em quantos dias?</label>
+                <input
+                  id="reavaliarDias"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="Ex: 3"
+                />
+              </div>
+
+              <div class="field">
+                <label for="monitorarAceitacaoTgi"
+                  >Monitorar aceitação e TGI?</label
+                >
+                <select id="monitorarAceitacaoTgi">
+                  <option value="">Selecione</option>
+                  <option>Sim</option>
+                  <option>Não</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Estratégias</label>
+            <div class="checkbox-grid">
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="estrategias"
+                  value="Fracionamento"
+                />
+                Fracionamento</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="estrategias"
+                  value="Enriquecimento"
+                />
+                Enriquecimento</label
+              >
+              <label class="checkbox-item"
+                ><input
+                  type="checkbox"
+                  name="estrategias"
+                  value="Via alternativa"
+                />
+                Via alternativa</label
+              >
+            </div>
+
+            <div class="field" style="margin-top: 12px">
+              <label for="observacoesConduta">Observações da conduta</label>
+              <input
+                id="observacoesConduta"
+                type="text"
+                placeholder="Campo opcional"
+              />
+            </div>
+
+            <div class="calculated success-box">
+              A linha “Evolução” usa automaticamente a média de aceitação, o
+              quadro clínico e os sintomas marcados. Conduta, suplementação,
+              estratégias, monitoramento e reavaliação saem em linhas separadas.
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">12. Alta nutricional</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="alta"
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <p class="hint">
+              Esta seção começa desmarcada. Marque “Incluir no resultado”
+              somente quando o paciente estiver em alta nutricional.
+            </p>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="altaOrientacao">Orientação realizada?</label>
+                <select
+                  id="altaOrientacao"
+                  onchange="atualizarCamposCondicionais()"
+                >
+                  <option value="">Selecione</option>
+                  <option>Sem orientação realizada</option>
+                  <option>Com orientação realizada</option>
+                </select>
+              </div>
+
+              <div
+                class="field"
+                id="campoDetalheOrientacaoAlta"
+                style="display: none"
+              >
+                <label for="detalheOrientacaoAlta"
+                  >Qual orientação foi realizada?</label
+                >
+                <input
+                  id="detalheOrientacaoAlta"
+                  type="text"
+                  placeholder="Ex: orientações sobre dieta prescrita, fracionamento, hidratação..."
+                />
+              </div>
+
+              <div class="field">
+                <label for="encaminhamento"
+                  >Encaminhamento para SES ou AAPECAN</label
+                >
+                <select id="encaminhamento">
+                  <option value="">Selecione</option>
+                  <option>Sem entrega de encaminhamento</option>
+                  <option>Com entrega de encaminhamento para SES</option>
+                  <option>Com entrega de encaminhamento para AAPECAN</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="dataAlta">Data</label>
+                <input id="dataAlta" type="date" />
+              </div>
+
+              <div class="field">
+                <label for="dietaPrescritaAlta">Dieta prescrita</label>
+                <input
+                  id="dietaPrescritaAlta"
+                  type="text"
+                  placeholder="Ex: dieta branda hipossódica"
+                />
+              </div>
+
+              <div class="field">
+                <label for="materialInformativo"
+                  >Material informativo entregue?</label
+                >
+                <select
+                  id="materialInformativo"
+                  onchange="atualizarCamposCondicionais()"
+                >
+                  <option value="">Selecione</option>
+                  <option>Sem material informativo entregue</option>
+                  <option>Com material informativo entregue</option>
+                </select>
+              </div>
+
+              <div
+                class="field"
+                id="campoTipoMaterialInformativo"
+                style="display: none"
+              >
+                <label for="tipoMaterialInformativo"
+                  >Qual material foi entregue?</label
+                >
+                <input
+                  id="tipoMaterialInformativo"
+                  type="text"
+                  placeholder="Ex: folder de dieta pastosa, orientações para diabetes, lista de substituições..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">13. Responsáveis</h2>
+              <label class="include-toggle"
+                ><input
+                  type="checkbox"
+                  class="include-section"
+                  data-section="responsaveis"
+                  checked
+                />
+                Incluir no resultado</label
+              >
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="academico">Acadêmico de Nutrição</label>
+                <input
+                  id="academico"
+                  type="text"
+                  placeholder="Nome do acadêmico"
+                />
+              </div>
+
+              <div class="field">
+                <label for="preceptora">Nutricionista preceptora</label>
+                <input
+                  id="preceptora"
+                  type="text"
+                  placeholder="Nome da nutricionista"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="button" onclick="gerarEvolucao()">
+              Gerar evolução
+            </button>
+            <button class="secondary" type="button" onclick="copiarEvolucao()">
+              Copiar evolução
+            </button>
+            <button class="danger" type="button" onclick="limparTudo()">
+              Limpar
+            </button>
+          </div>
+        </form>
+
+        <section class="card top-output">
+          <div class="section-header">
+            <h2 class="section-title">Resultado para copiar</h2>
+          </div>
+          <textarea
+            id="resultado"
+            class="output"
+            readonly
+            placeholder="A evolução gerada aparecerá aqui..."
+          ></textarea>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
